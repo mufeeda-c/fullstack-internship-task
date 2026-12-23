@@ -10,7 +10,6 @@ const Home = () => {
 
     return (
         <>
-
             <div className="relative w-full h-screen overflow-hidden">
 
                 {/* Background Video */}
@@ -41,9 +40,9 @@ const Home = () => {
 
                     <br />
 
-                    <span className="text-xl font-semibold tracking-tight text-white">
+                    <p className="text-xl font-semibold tracking-tight text-white">
                         Experience the thrill of the open road with our premium collection of performance bikes. Engineered for speed, designed for comfort.
-                    </span>
+                    </p>
 
                     <div className="mt-12">
                         <Link to="/">

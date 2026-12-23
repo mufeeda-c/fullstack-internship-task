@@ -8,6 +8,7 @@ import Accessories from './pages/Accessories'
 import Contact from './pages/Contact';
 import Events from './pages/Events';
 import Bikes from './pages/Bikes';
+import ShopPage from './pages/ShopPage';
 
 function App() {
 
@@ -15,7 +16,6 @@ function App() {
     <>
       <BrowserRouter>
         <Navbar />
-
         <Routes>
           <Route path='/' element={<Home />} />
           <Route path='/about' element={<About />} />
