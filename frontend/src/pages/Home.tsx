@@ -44,7 +44,7 @@ const Home = () => {
                         Experience the thrill of the open road with our premium collection of performance bikes. Engineered for speed, designed for comfort.
                     </p>
 
-                    <div className="mt-12">
+                    <div className="pt-12">
                         <Link to="/">
                             <span className="rounded-full bg-white px-7 py-4 font-bold text-black">
                                 Shop Now
