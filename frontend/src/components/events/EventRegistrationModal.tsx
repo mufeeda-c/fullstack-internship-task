@@ -1,5 +1,8 @@
 import { useForm } from "react-hook-form";
 import type { SubmitHandler } from "react-hook-form";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { registerForEvent } from "../../api/api";
+
 import {
   X,
   CalendarDays,
@@ -51,7 +54,30 @@ type Props = {
   onClose: () => void;
 };
 
+
 const EventRegistrationModal = ({ event, onClose }: Props) => {
+  const queryClient = useQueryClient();
+
+  const registrationMutation = useMutation({
+    mutationFn: registerForEvent,
+    onSuccess: (response) => {
+      console.log("Registration successful:", response);
+      // Refresh event list
+      queryClient.invalidateQueries({
+        queryKey: ["events"],
+      });
+
+      // Refresh event details if you have a separate detail query
+      queryClient.invalidateQueries({
+        queryKey: ["event", event.id],
+      });
+    },
+
+    onError: (error) => {
+      console.log("Registration failed:", error);
+    },
+  });
+
   const {
     register,
     handleSubmit,
@@ -60,16 +86,23 @@ const EventRegistrationModal = ({ event, onClose }: Props) => {
   } = useForm<RegistrationFormData>({
     defaultValues: {
       riders: "1",
-      bikeType: "Road Bike (Drop bar)",
+      bikeType: "Road Bike ",
       experience: "Beginner (0 - 10 km rides)",
       safetyAgreed: false,
     },
   });
 
   // const safetyAgreed = watch("safetyAgreed");
-
+  console.log("selected event", event)
   const onSubmit: SubmitHandler<RegistrationFormData> = (data) => {
-    console.log("Registration details:", data);
+    console.log("submitted data", data)
+    const registrationData = {
+      ...data,
+      event: event.id,
+      riders: Number(data.riders),
+    };
+    console.log("reg", registrationData)
+    registrationMutation.mutate(registrationData);
   };
 
   return (
@@ -306,11 +339,11 @@ const EventRegistrationModal = ({ event, onClose }: Props) => {
                     {...register("bikeType")}
                     style={{ border: 'none', background: 'transparent', boxShadow: 'none' }}
                     className="w-full bg-transparent py-4 text-sm outline-none">
-                    <option>Road Bike (Drop bar)</option>
-                    <option>Mountain Bike</option>
-                    <option>Hybrid Bike</option>
-                    <option>Gravel Bike</option>
-                    <option>Other</option>
+                    <option value="Road Bike">Road Bike</option>
+                    <option value="Mountain Bike">Mountain Bike</option>
+                    <option value="Hybrid Bike">Hybrid Bike</option>
+                    <option value="Gravel Bike">Gravel Bike</option>
+                    <option value="other">Other</option>
                   </select>
                 </div>
               </div>
@@ -329,9 +362,9 @@ const EventRegistrationModal = ({ event, onClose }: Props) => {
                     style={{ border: 'none', background: 'transparent', boxShadow: 'none' }}
                     className="w-full bg-transparent py-4 text-sm outline-none"
                   >
-                    <option>Beginner (0 - 10 km rides)</option>
-                    <option>Intermediate (30 - 60 km regular rides)</option>
-                    <option>Advanced (60+ km regular rides)</option>
+                    <option value="Beginner (0 - 10 km rides)">Beginner (0 - 10 km rides)</option>
+                    <option value="Intermediate (30 - 60 km regular rides)" >Intermediate (30 - 60 km regular rides)</option>
+                    <option value="Advanced (60+ km regular rides)">Advanced (60+ km regular rides)</option>
                   </select>
                 </div>
               </div>
@@ -439,21 +472,33 @@ const EventRegistrationModal = ({ event, onClose }: Props) => {
 
               <button
                 type="submit"
+                disabled={registrationMutation.isPending}
                 style={{
                   backgroundColor: "#E7000B",
                   color: "#FFFFFF",
                 }}
-                className="flex items-center justify-center gap-2 rounded-full px-8 py-3 font-bold shadow-lg transition hover:opacity-90 active:scale-95"
+                className="flex items-center justify-center gap-2 rounded-full px-8 py-3 font-bold shadow-lg transition hover:opacity-90 active:scale-95 disabled:opacity-50"
               >
                 <Check size={19} />
-                CONFIRM REGISTRATION
+                {registrationMutation.isPending
+                  ? "SUBMITTING..."
+                  : "CONFIRM REGISTRATION"}
               </button>
             </div>
 
           </div>
 
         </form>
-
+        {registrationMutation.isError && (
+          <p className="text-sm pl-10 pb-10 text-red-600">
+            Registration failed. Please try again.
+          </p>
+        )}
+        {registrationMutation.isSuccess && (
+          <p className="text-sm pl-10 pb-10 text-emerald-600">
+            Registration successful!
+          </p>
+        )}
       </div>
     </div>
   );

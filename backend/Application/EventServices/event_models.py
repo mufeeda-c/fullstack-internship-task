@@ -83,7 +83,7 @@ class EventRegistration(models.Model):
     ]
     
     BIKE_CHOICES = [
-        ("Road Bike (Drop bar)", "Road Bike (Drop bar)"),
+        ("Road Bike", "Road Bike "),
         ("Mountain Bike", "Mountain Bike"),
         ("Hybrid Bike", "Hybrid Bike"),
         ("Gravel Bike", "Gravel Bike"),
@@ -101,32 +101,24 @@ class EventRegistration(models.Model):
         on_delete=models.CASCADE,
         related_name="registrations"
     )
-
     fullName = models.CharField(max_length=150)
     phone = models.CharField(max_length=15)
     email = models.EmailField()
-
     riders = models.PositiveSmallIntegerField(default=1)
-
     bikeType = models.CharField(
         max_length=100,
         choices=BIKE_CHOICES
     )
-
     experience = models.CharField(
         max_length=100,
         choices=EXPERIENCE_CHOICES
     )
-
     emergencyContact = models.CharField(
         max_length=150,
         blank=True
     )
-
     specialNotes = models.TextField(blank=True)
-
     safetyAgreed = models.BooleanField(default=False)
-
     created_at = models.DateTimeField(auto_now_add=True)
     status = models.CharField(max_length=50, choices=STATUS_CHOICES, default='confirmed')
     payment_status = models.CharField(max_length=50, choices=PAYMENT_STATUS_CHOICES, default='not_required')

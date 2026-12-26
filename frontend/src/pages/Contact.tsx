@@ -3,38 +3,13 @@ import {
     MapPin,
     Mail,
     Phone,
-    Send,
-    ChevronDown,
     MessageCircle,
     Clock,
 
 } from 'lucide-react';
+import ContactForm from '../components/contact/ContactForm';
 
 const Contact = () => {
-    const [formData, setFormData] = useState({
-        fullName: '',
-        email: '',
-        phone: '',
-        subject: '',
-        message: '',
-    });
-
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-        setFormData({
-            ...formData,
-            [e.target.name]: e.target.value,
-        });
-    };
-
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        console.log(formData);
-    };
-
-
-    const fieldStyle = "rounded-xl border border-gray-200/80 bg-[#f6f7f9] px-4 transition focus-within:border-gray-400 focus-within:bg-white";
-
-    const labelStyle = "pb-2 block text-sm font-bold text-gray-700";
 
     const cardStyle = "flex items-start gap-4  rounded-2xl border border-gray-100 bg-[#fafafa] p-5";
 
@@ -68,132 +43,7 @@ const Contact = () => {
 
                     {/* LEFT SIDE - CONTACT FORM */}
 
-                    <div className="">
-
-                        <h2 className="text-3xl font-extrabold tracking-tight text-gray-900">
-                            Send us a Message
-                        </h2>
-
-                        <p className="pt-1.5 pb-4 text-md text-gray-500">
-                            Fill out the form below and we'll get back to you as soon as possible.
-                        </p>
-
-                        <form onSubmit={handleSubmit} className="mt-7 space-y-5">
-
-                            {/* Full Name */}
-
-                            <div>
-                                <label className={labelStyle}>Full Name</label>
-
-                                <div className={fieldStyle}>
-                                    <input
-                                        type="text"
-                                        name="fullName"
-                                        value={formData.fullName}
-                                        onChange={handleChange}
-                                        placeholder="John Doe"
-                                        required
-                                        className="w-full bg-transparent py-3 text-xs text-gray-900 placeholder:text-gray-400 outline-none"
-                                    />
-                                </div>
-                            </div>
-
-                            {/* Email and Phone */}
-
-                            <div className="grid grid-cols-1  gap-4 sm:grid-cols-2 ">
-
-                                <div>
-                                    <label className={labelStyle}>Email Address</label>
-
-                                    <div className={`${fieldStyle} `}>
-                                        <input
-                                            type="email"
-                                            name="email"
-                                            value={formData.email}
-                                            onChange={handleChange}
-                                            placeholder="john@example.com"
-                                            required
-                                            className="w-full bg-transparent py-3 text-xs text-gray-900 placeholder:text-gray-400 outline-none" />
-                                    </div>
-                                </div>
-
-                                <div className='pb-4' >
-                                    <label className={labelStyle}>Phone Number</label>
-
-                                    <div className={fieldStyle}>
-                                        <input
-                                            type="tel"
-                                            name="phone"
-                                            value={formData.phone}
-                                            onChange={handleChange}
-                                            placeholder="+91 98765 43210"
-                                            className="w-full bg-transparent py-3 text-xs text-gray-900 placeholder:text-gray-400 outline-none"
-                                        />
-                                    </div>
-                                </div>
-
-                            </div>
-
-                            {/* Subject */}
-
-                            <div className='pb-4'>
-                                <label className={labelStyle}>Subject</label>
-
-                                <div className={`${fieldStyle} flex items-center`}>
-
-                                    <select
-                                        name="subject"
-                                        value={formData.subject}
-                                        onChange={handleChange}
-                                        required
-                                        style={{ border: 'none', background: 'transparent', boxShadow: 'none' }}
-
-                                        className="w-full bg-transparent py-3 text-xs text-gray-900 placeholder:text-gray-400 outline-none appearance-none cursor-pointer font-medium"
-                                    >
-                                        <option value="" disabled>Select a topic</option>
-                                        <option value="general">General Inquiry</option>
-                                        <option value="bikes">Bicycles & Accessories</option>
-                                        <option value="service">Service & Repairs</option>
-                                        <option value="events">Cycling Events & Rides</option>
-                                    </select>
-
-                                    <ChevronDown className="h-4 w-4 shrink-0 text-gray-500" />
-
-                                </div>
-                            </div>
-
-                            {/* Message */}
-
-                            <div className='pb-4'>
-                                <label className={labelStyle}>Message</label>
-
-                                <div className={`${fieldStyle} p-4`}>
-                                    <textarea
-                                        name="message"
-                                        rows={5}
-                                        value={formData.message}
-                                        onChange={handleChange}
-                                        placeholder="How can we help you today?"
-                                        required
-                                        className="w-full resize-none bg-transparent text-sm text-gray-900 placeholder:text-gray-400 outline-none"
-                                    />
-                                </div>
-                            </div>
-
-                            {/* Submit Button */}
-
-                            <button
-                                style={{ backgroundColor: "#000000" }}
-                                type="submit"
-                                className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-black px-6 py-3.5 text-xs font-bold text-white shadow-sm transition hover:bg-gray-800 active:scale-[0.99]"
-                            >
-                                Send Message
-                                <Send className="h-3.5 w-3.5" />
-                            </button>
-
-                        </form>
-                    </div>
-
+                    <ContactForm />
 
                     {/* RIGHT SIDE - CONTACT INFORMATION */}
 

@@ -3,7 +3,7 @@ import {
   FilterSidebar,
   type FilterData,
   type SelectedFilters,
-} from '../components/FilterSidebar';
+} from '../components/bikes/FilterSidebar';
 import { Search } from 'lucide-react';
 
 // 1. Dummy Filter Options (Matches your screenshots)

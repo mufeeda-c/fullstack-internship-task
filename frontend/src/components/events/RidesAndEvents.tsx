@@ -1,76 +1,51 @@
-import {  useState } from 'react'
+import { useState } from 'react'
 import EventRegistrationModal from "./EventRegistrationModal";
 import { GiPathDistance } from "react-icons/gi";
 import {
     Award, Users, Calendar, Filter, Search, Sparkles, Clock, MapPin, CheckCircle2, ArrowRight, Route,
 } from "lucide-react";
+import { getEvents } from '../../api/api';
+import { useQuery } from '@tanstack/react-query'
 
-const FILTERS = [
-    { key: "all", label: "All Events" },
-    { key: "community", label: "Community Rides" },
-    { key: "mountain", label: "Mountain & Trail" },
-    { key: "races", label: "Races & Speed" },
-    { key: "workshops", label: "Workshops" },
-] as const;
-const events = [
-    {
-        id: 2,
-        image: "https://images.unsplash.com/photo-1541625602330-2277a4c46182?w=800",
-        category: "mountain",
-        title: "Mountain Adventure",
-        subtitle: "Wayanad Cycling",
-        date: "15-11-2026",
-        time: "6:00 AM - 12:00 PM",
-        location: "Wayanad",
-        distance: 40,
-        difficulty: "Intermediate",
-        price: "Paid Entry",
-        description: "Limited Seats",
-        filled: 20,
-        total: 50,
-    },
-    {
-        id: 3,
-        image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800",
-        category: "races",
-        title: "Cycling Championship",
-        subtitle: "Speed Racing",
-        date: "20-11-2026",
-        time: "8:00 AM - 2:00 PM",
-        location: "Kochi",
-        distance: 30,
-        difficulty: "Advanced",
-        price: "Paid Entry",
-        description: "Registration Open",
-        filled: 35,
-        total: 50,
-    },
-
-];
-type Category = "community" | "mountain" | "races" | "workshops";
-
-
+type EventItem = {
+    id: number;
+    category: string;
+    image: string;
+    title: string;
+    date: string;
+    time: string;
+    subtitle: string;
+    location: string;
+    distance: number;
+    difficulty: string;
+    price: string;
+    filled: number;
+    total: number;
+    description: string;
+};
 
 const RidesAndEvents = () => {
-    type EventItem = (typeof events)[number];
+    const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
 
-    const [selectedEvent, setSelectedEvent] =
-        useState<EventItem | null>(null);
-    const [active, setActive] = useState<Category | "all">("all");
+    const [active, setActive] = useState("all");
     const [query, setQuery] = useState("");
-
-    const filteredEvents = events.filter((event) => {
-
-        const matchesCategory =
-            active === "all" || event.category === active;
-
-        const matchesSearch =
-            event.title.toLowerCase().includes(query.toLowerCase()) ||
-            event.location.toLowerCase().includes(query.toLowerCase());
-
-        return matchesCategory && matchesSearch;
+    const {
+        data,
+        isPending,
+        isError,
+        error
+    } = useQuery({
+        queryKey: ["events", active, query],
+        queryFn: () => getEvents(active, query),
     });
-    console.log("Filtered Events:", filteredEvents); // Debugging line
+    const events: EventItem[] = data?.events ?? [];
+
+
+    const categories = [
+        { key: "all", label: "All Events", count: data?.total_count ?? 0 },
+        ...(data?.categories ?? [])
+    ];
+
 
     const onResetFilters = () => {
         setActive("all");
@@ -155,38 +130,31 @@ const RidesAndEvents = () => {
             {/* filtering part */}
             <div className="mt-12  bg-[#fafafa]  px-25 flex items-center gap-3 overflow-x-auto pb-3">
                 <Filter className="h-5 w-5 shrink-0 text-zinc-400" />
-
-                {FILTERS.map(({ key, label }) => {
-                    const selected = active === key;
-
-                    const count =
-                        key === "all"
-                            ? events.length
-                            : events.filter((event) => event.category === key).length;
-
+                {categories.map((category) => {
+                    const selected = active === category.key;
                     return (
                         <button
-                            key={key}
-                            onClick={() => setActive(key)}
+                            key={category.key}
+                            onClick={() => setActive(category.key)}
                             className={`flex shrink-0 items-center gap-2 rounded-full border px-5 py-2.5 text-lg font-bold transition-colors ${selected
                                 ? "border-orange-500 text-orange-500 shadow-lg shadow-orange-200"
                                 : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300"
                                 }`}
                         >
-                            {label}
+                            {category.label}
 
                             <span
                                 className={`min-w-6 rounded-full px-1.5 text-sm ${selected ? "bg-orange-200" : "bg-zinc-100 text-zinc-500"
                                     }`}
                             >
-                                {count}
+                                {category.count}
                             </span>
                         </button>
 
                     );
                 })}
             </div>
-            {filteredEvents.length === 0 && (
+            {!isPending && !isError && events.length === 0 && (
                 <section className="w-full  bg-[#fafafa] py-12 px-4 sm:px-6 lg:px-25">
                     <div className="mx-auto  rounded-3xl border border-gray-100 bg-white py-20 px-6 text-center shadow-[0_2px_15px_-3px_rgba(0,0,0,0.03)]">
                         <h2 className="text-base sm:text-lg font-bold text-gray-900">
@@ -211,8 +179,7 @@ const RidesAndEvents = () => {
             <section>
                 <div className="grid grid-cols-1 md:grid-cols-2 pb-15 lg:grid-cols-3 gap-8 px-4 sm:px-6 lg:px-25">
 
-                    {filteredEvents.map((event) => (
-
+                    {events.map((event) => (
                         <div
                             key={event.id}
                             className="w-full overflow-hidden rounded-[24px] border border-gray-100 bg-white shadow-[0_8px_30px_rgba(0,0,0,0.06)] transition hover:-translate-y-1 hover:shadow-lg flex flex-col"
@@ -346,6 +313,13 @@ const RidesAndEvents = () => {
 
                 </div>
             </section>
+            {isPending && <p className="text-center py-10">Loading events...</p>}
+
+            {isError && (
+                <p className="text-center py-10 text-red-500">
+                    {error.message || "Something went wrong"}
+                </p>
+            )}
             {selectedEvent && (
                 <EventRegistrationModal
                     event={selectedEvent}

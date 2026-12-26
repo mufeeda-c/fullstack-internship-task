@@ -1,8 +1,8 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import { useRef } from 'react';
-import ShopByCategory from '../components/ShopByCategory';
-import Brands from '../components/Brands';
+import ShopByCategory from '../components/bikes/ShopByCategory';
+import Brands from '../components/bikes/Brands';
 import { BadgeCheck, PersonCycling, DiagramSankey, CircleArrowUpRightExit } from 'lucide-react'
 
 const Home = () => {
